@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Card from "./components/Card";
 
 const App = () => {
   const [userName, setUserName] = useState("");
@@ -6,15 +7,17 @@ const App = () => {
   const [imageURL, setImageURL] = useState("");
   const [userDesc, setUserDesc] = useState("");
 
-  const [allUsers, setAllUsers] = useState([]);
+  const localData = JSON.parse(localStorage.getItem("all-users")) || [];
+  const [allUsers, setAllUsers] = useState(localData);
 
   const submitHandler = (e) => {
     e.preventDefault();
 
     const oldUsers = [...allUsers];
     oldUsers.push({ userName, userRole, imageURL, userDesc });
-    console.log(oldUsers);
     setAllUsers(oldUsers);
+
+    localStorage.setItem("all-users", JSON.stringify(oldUsers));
 
     setUserName("");
     setUserRole("");
@@ -22,26 +25,31 @@ const App = () => {
     setUserDesc("");
   };
 
-  return (
-    <div className="min-h-screen bg-black flex items-center justify-center text-white">
+  const deleteHandler = (idx) => {
+    const copyUsers = [...allUsers];
+    copyUsers.splice(idx, 1);
+    setAllUsers(copyUsers);
+    localStorage.setItem("all-users", JSON.stringify(copyUsers));
+  };
 
+  return (
+    <div className="min-h-screen bg-black text-white flex flex-col items-center gap-2 p-10">
       <form
         onSubmit={(e) => {
-        submitHandler(e);
+          submitHandler(e);
         }}
-        className="w-full max-w-md bg-zinc-900 p-8 rounded-2xl shadow-xl font-semibold flex flex-col gap-5">
-
+        className="w-full max-w-md bg-zinc-900 p-8 rounded-2xl shadow-xl font-semibold flex flex-col gap-4"
+      >
         <input
           value={userName}
           onChange={(e) => {
-          setUserName(e.target.value);
+            setUserName(e.target.value);
           }}
           type="text"
           placeholder="Enter your name"
           className="w-full px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 
                  focus:outline-none focus:border-white transition text-lg"
         />
-
 
         <input
           value={userRole}
@@ -54,22 +62,21 @@ const App = () => {
                  focus:outline-none focus:border-white transition text-lg"
         />
 
-
         <input
           value={imageURL}
           onChange={(e) => {
-          setImageURL(e.target.value);
+            setImageURL(e.target.value);
           }}
           type="text"
           placeholder="Image URL"
           className="w-full px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 
-                 focus:outline-none focus:border-white transition text-lg"/>
-
+                 focus:outline-none focus:border-white transition text-lg"
+        />
 
         <input
           value={userDesc}
           onChange={(e) => {
-          setUserDesc(e.target.value);
+            setUserDesc(e.target.value);
           }}
           type="text"
           placeholder="Enter description"
@@ -85,6 +92,11 @@ const App = () => {
         </button>
       </form>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {allUsers.map((elem, idx) => (
+          <Card key={idx} idx={idx} elem={elem} deleteHandler={deleteHandler} />
+        ))}
+      </div>
     </div>
   );
 };
